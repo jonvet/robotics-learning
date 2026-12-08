@@ -4,6 +4,7 @@
     F : hold a forward lean of 15-25deg, axle level, still for ~1s.
     T : motor-test mode. Lift wheels; switch ON.
     L/R/W : left/right/both forward pulse, 300ms, test mode + switch ON only.
+    WW : both wheels for 10s to measure voltage, same test conditions.
     Switch OFF. A/C flips left/right polarity if needed, then retest.
     V : confirm both motors were observed to drive forwards correctly.
     B : balance mode. S : save calibration/settings to EEPROM.
@@ -40,7 +41,7 @@ const uint8_t SDA_PIN=2, SCL_PIN=3, SWITCH_PIN=4, LED_PIN=13;
 const uint8_t LEFT_PWM=5, LEFT_IN1=7, LEFT_IN2=8;
 const uint8_t RIGHT_PWM=6, RIGHT_IN1=9, RIGHT_IN2=10;
 const uint32_t SAMPLE_US=10000UL, MAX_GAP_US=40000UL;
-const uint32_t BUS_DEADLINE_US=8000UL, PULSE_US=300000UL;
+const uint32_t BUS_DEADLINE_US=8000UL, PULSE_US=300000UL, LONG_PULSE_US=10000000UL;
 const uint32_t ARM_HOLD_US=500000UL;
 const float TO_DEG=57.2957795f, FILTER_TAU=0.5f;
 const float FALL_DEG=30.0f, ARM_DEG=5.0f, ARM_RATE=10.0f;
@@ -132,7 +133,7 @@ bool anglesReady=false, clipped=false;
 bool seenOff=false, previousRun=false, faultLatched=false;
 bool balancing=false, armPending=false, bootGyroAttempted=false;
 uint8_t pulseMask=0, testedMask=0;
-uint32_t pulseStartedUs=0, stableStartedUs=0;
+uint32_t pulseStartedUs=0, pulseDurationUs=0, stableStartedUs=0;
 uint32_t lastAttemptUs=0, lastSampleUs=0, lastPrintMs=0;
 uint32_t lastFaultPrintMs=0, lastRejectPrintMs=0;
 uint32_t goodReads=0, readErrors=0, sampleIntervalUs=0;
@@ -602,10 +603,10 @@ void serviceSwitchAndPulse() {
         armPending=true; stableStartedUs=0;
         Serial.println(F("ARMING: hold within 5deg of target and still for 0.5s."));
       }
-    } else Serial.println(F("TEST enabled: L/R/W gives one 300ms forward pulse."));
+    } else Serial.println(F("TEST enabled: L/R/W gives a 300ms pulse, WW gives 10s."));
   }
   previousRun=run;
-  if(pulseMask && (uint32_t)(micros()-pulseStartedUs)>=PULSE_US) {
+  if(pulseMask && (uint32_t)(micros()-pulseStartedUs)>=pulseDurationUs) {
     uint8_t completed=pulseMask;
     stopMotors(); pulseMask=0; testedMask|=completed;
     Serial.println(F("Pulse done. Observe direction, then switch OFF."));
@@ -672,6 +673,7 @@ void printHelp() {
     "OFF: U=upright+gyro(2s), F=forward lean(1s), G=gyro only(2s).\n"
     "OFF: T=test mode; B=balance mode; A/C=flip left/right motor.\n"
     "TEST+ON: L/R/W=left/right/both forward pulse(300ms).\n"
+    "TEST+ON: WW=both wheels for 10s to measure voltage.\n"
     "OFF: V=confirm observed motor directions; S=save; ?=help.\n"
     "OFF parameters: p0..60 Kp, d0..5 Kd, t-5..5 trim(deg),\n"
     "m0..90 minPWM, o40..255 maxPWM. Examples: p12 d0.8 t-0.2.\n"
@@ -724,7 +726,8 @@ void handleCommand(const char *command) {
   if(!command[0])return;
   char c=command[0];
   if(c=='X' && command[1]==0) {fault(F("Serial stop."));return;}
-  if((c=='L'||c=='R'||c=='W') && command[1]==0) {
+  bool longPulse=c=='W' && command[1]=='W' && command[2]==0;
+  if(longPulse || ((c=='L'||c=='R'||c=='W') && command[1]==0)) {
     if(mode!=TEST_MODE || !switchRun() || faultLatched || !gyroReady ||
        !sensorReady || pulseMask || calibration.kind!=CAL_NONE ||
        (uint32_t)(micros()-lastSampleUs)>MAX_GAP_US) {
@@ -733,6 +736,7 @@ void handleCommand(const char *command) {
       return;
     }
     pulseMask=c=='L' ? 1 : (c=='R' ? 2 : 3);
+    pulseDurationUs=longPulse ? LONG_PULSE_US : PULSE_US;
     pulseStartedUs=micros();
     int pwm=settings.maxPwm<90 ? settings.maxPwm : 90;
     motorCommand=pwm;
@@ -751,7 +755,7 @@ void handleCommand(const char *command) {
       case 'G':beginCalibration(CAL_GYRO);return;
       case 'U':beginCalibration(CAL_UPRIGHT);return;
       case 'F':beginCalibration(CAL_FORWARD);return;
-      case 'T':mode=TEST_MODE;Serial.println(F("TEST mode. Lift wheels before ON and L/R/W."));return;
+      case 'T':mode=TEST_MODE;Serial.println(F("TEST mode. Lift wheels before ON and L/R/W/WW."));return;
       case 'B':
         if(!settings.calibrated || !settings.directionsVerified || !gyroReady)
           Serial.println(F("Need U/F, gyro calibration, and verified directions (V)."));
