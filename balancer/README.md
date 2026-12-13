@@ -5,10 +5,18 @@ For this exercise I built a self-balancing 2-wheel robot in 3 ways.
 - Attempt 2: with a 3D printed [double deck](./chassis/balancer_1/) chassis. This one struggled to balance. I think the main reason was the weight of the chassis
 - Attempt 3: with a 3D printed [verticle cradle](./chassis/balancer_2/) chassis. This one was more light weight and also worked fine - though it was a bit less stable than attempt 1. 
 
-| Photo | Video |
-| --- | --- |
-| <img src="../assets/balancer.webp" alt="Robot with the SIK base plate" width="240"><br>Attempt 1 | https://github.com/user-attachments/assets/19cc0e2d-6eaa-414b-bcba-ebba00b8aae7 |
-| <img src="../assets/balancer2.webp" alt="Robot with the vertical cradle" width="240"><br>Attempt 3 | https://github.com/user-attachments/assets/6fbd5537-b03c-4606-8f52-24726c8aff6b |
+<table>
+<tr><th>Attempt 1</th><th>Attempt 3</th></tr>
+<tr><td width="320">
+
+https://github.com/user-attachments/assets/19cc0e2d-6eaa-414b-bcba-ebba00b8aae7
+
+</td><td width="320">
+
+https://github.com/user-attachments/assets/6fbd5537-b03c-4606-8f52-24726c8aff6b
+
+</td></tr>
+</table>
 
 ## Hardware
 
