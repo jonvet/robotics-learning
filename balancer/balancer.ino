@@ -41,6 +41,7 @@ const uint8_t SDA_PIN=2, SCL_PIN=3, SWITCH_PIN=4, LED_PIN=13;
 const uint8_t LEFT_PWM=5, LEFT_IN1=7, LEFT_IN2=8;
 const uint8_t RIGHT_PWM=6, RIGHT_IN1=9, RIGHT_IN2=10;
 const uint32_t SAMPLE_US=10000UL, MAX_GAP_US=40000UL;
+const uint8_t START_BOOST_PWM=5;
 const uint32_t BUS_DEADLINE_US=8000UL, PULSE_US=300000UL, LONG_PULSE_US=10000000UL;
 const uint32_t ARM_HOLD_US=500000UL;
 const float TO_DEG=57.2957795f, FILTER_TAU=0.5f;
@@ -108,7 +109,7 @@ void calibrationSample();
 void finishCalibration();
 float accelerometerAngle();
 void updateAngles(float dt, bool restart);
-int controlPwm(float value);
+int controlPwm(float value,int previousCommand);
 void serviceSwitchAndPulse();
 void controlStep(uint32_t sampleUs);
 void printSettings();
@@ -575,9 +576,12 @@ void updateAngles(float dt,bool restart) {
     while(pitchFiltered< -180.0f)pitchFiltered+=360.0f;
   }
 }
-int controlPwm(float value) {
+int controlPwm(float value,int previousCommand) {
   if(fabs(value)<2.0f)return 0;
   float magnitude=fabs(value)+settings.minPwm;
+  // Boost only the first control cycle after a stop or reversal. m0 disables it.
+  bool starting=previousCommand==0 || (value<0)!=(previousCommand<0);
+  if(starting && settings.minPwm>0)magnitude+=START_BOOST_PWM;
   magnitude=boundFloat(magnitude,0,settings.maxPwm);
   int output=(int)(magnitude+0.5f);
   return value<0 ? -output : output;
@@ -644,7 +648,7 @@ void controlStep(uint32_t sampleUs) {
     } else stableStartedUs=0;
   }
   if(balancing) {
-    motorCommand=controlPwm(settings.kp*error+settings.kd*pitchRate);
+    motorCommand=controlPwm(settings.kp*error+settings.kd*pitchRate,motorCommand);
     driveMotors(motorCommand,motorCommand);
     digitalWrite(LED_PIN,HIGH);
   }
