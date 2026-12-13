@@ -26,3 +26,8 @@ Hi there! This is a place where I document my journey into learning about roboti
 
   </td></tr>
   </table>
+
+
+## Work in progress
+
+- SO-ARM101 leader and follower arm - watch this space

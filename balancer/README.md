@@ -22,13 +22,26 @@ https://github.com/user-attachments/assets/6fbd5537-b03c-4606-8f52-24726c8aff6b
 
 In the first attempt I relied almost fully on equipment I had anyway from the SIK. The only additional piece of equipment I bought was a Gyroscope Accelerometer module. I bought a MPU-6050 from Amazon.
 
-For attempt 2, I 3D-printed my own [chassis](/chassis/README.md), because using the base plate from the inventor's kit was turned out to be difficult to balance.
+I would recommend just buying that SIK if you're starting from scratch, because it comes with a tutorial which introduces you to electronics, culminating in an obstacle avoiding robot.
+
+If you don't have the SIK, you can buy these parts separately. Each price covers the quantity shown.
+
+| Part | Quantity | Price (USD) |
+| --- | --- | ---: |
+| [SparkFun RedBoard Qwiic](https://www.sparkfun.com/sparkfun-redboard-qwiic.html) or another Arduino Uno R3-compatible board | 1 | $21.95 |
+| [Solderless breadboard, 400 points](https://www.sparkfun.com/breadboard-self-adhesive-white.html) | 1 | $6.25 |
+| [TB6612FNG dual motor driver with headers](https://www.sparkfun.com/sparkfun-motor-driver-dual-tb6612fng-with-headers.html) | 1 | $14.50 |
+| [DAGU DC gearmotors, 140 RPM](https://www.sparkfun.com/hobby-gearmotor-140-rpm-pair.html) | 1 pair | $7.50 |
+| [65 mm wheels with rubber tyres](https://www.sparkfun.com/wheel-65mm-rubber-tire-pair.html) | 1 pair | $4.50 |
+| [Mini SPDT slide switch](https://www.sparkfun.com/mini-power-switch-spdt.html) | 1 | $1.75 |
+| [Male-to-male jumper wires, 7 in](https://www.sparkfun.com/jumper-wires-standard-7-m-m-30-awg-30-pack.html) | 1 pack of 30 | $3.50 |
+| [USB-A to Micro-B cable, 6 ft](https://www.sparkfun.com/usb-micro-b-cable-6-foot.html) | 1 | $6.50 |
+
+If you build my [chassis 2](chassis/balancer_2/) you also need 4 M3x30mm screws and bolts to fasten the motors to the chassis.
 
 ## Wiring
 
 [![Balancer wiring diagram](wiring.svg)](wiring.svg)
-
-[Open the editable Fritzing project](wiring.fzz) to see the breadboard and the schematic.
 
 | Part | RedBoard connections |
 | --- | --- |
@@ -72,6 +85,9 @@ Whether the bot will balance will depend on many things.. the weight of the chas
 - `o`: Maximum PWM - o255 is 100%, o128 is ~ 50%
 
 ## Learnings
+- First time soldering: needed because the gyro came with pins unattached
+- Measuring voltage drop with my multimeter: turned out not to be an issue, but good to verify in practice
+- First time using my new 3D printer. Tbh, AI did all the CAD design. Still feels like unlocking an important new capability
 
 ## Setup
 Install SoftwareWire version 1.6.0 through the Arduino Library Manager.
